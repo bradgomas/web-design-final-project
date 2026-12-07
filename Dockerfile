@@ -1,26 +1,24 @@
-# Use the official PHP image with Apache
+# Use the official PHP 8.2 image with Apache
 FROM php:8.2-apache
 
-# Install mysqli and PDO MySQL extensions
-RUN docker-php-ext-install mysqli pdo pdo_mysql && docker-php-ext-enable mysqli pdo_mysql
+# Install and enable the mysqli extension for MySQL database connectivity
+RUN docker-php-ext-install mysqli && docker-php-ext-enable mysqli
 
-# Use PHP's production settings (hides errors from visitors)
-#RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
-
-# Copy application files to the web server root
+# Copy the application files into Apache's web root
+# Note: If your files are inside a "final project" subfolder in your repo, change "." to ["final project/", "/var/www/html/"]
 COPY . /var/www/html/
 
-# Set working directory
+# Set the working directory
 WORKDIR /var/www/html
 
-# Expose port 80 for web traffic
-EXPOSE 80
+# Make home.html the default landing page when visiting the root URL
+RUN echo "DirectoryIndex home.html index.php index.html" >> /etc/apache2/apache2.conf
 
-# Give Apache permission to read/write files
+# Set proper ownership and permissions for Apache
 RUN chown -R www-data:www-data /var/www/html
 
-# Enable Apache mod_rewrite (optional, useful for routing)
-RUN a2enmod rewrite
+# Expose port 80 for HTTP web traffic
+EXPOSE 80
 
 # Start Apache in the foreground
 CMD ["apache2-foreground"]
