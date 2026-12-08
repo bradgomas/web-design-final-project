@@ -1,14 +1,15 @@
 <?php
-$servername = "localhost";
-$username = "root";       
-$password = "";          
-$dbname = "barber_db";
+$servername = "pg-35d2f87c-bradkgomas-134a.k.aivencloud.com";
+$username = "avnadmin";       
+$password = "AVNS_huHqP-lEejPZ10cKjup";          
+$dbname = "defaultdb";
+$port = "22457"
 
 // Create connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = pg_connect("host=$servername port=$port dbname=$dbname user=$username password=$password sslmode=require");
 
 // Check connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+if (!$conn) {
+    die("Connection failed: " . pg_last_error());
 }
 ?>
