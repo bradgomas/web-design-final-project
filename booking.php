@@ -1,33 +1,36 @@
 <?php
 include 'db_connect.php';
-$success = "";
+
+$message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['client_name'];
-    $email = $_POST['client_email'];
-    $service = $_POST['service'];
-    $date = $_POST['booking_date'];
-    $time = $_POST['booking_time'];
+    $client_name  = pg_escape_string($conn, $_POST['client_name']);
+    $client_email = pg_escape_string($conn, $_POST['client_email']);
+    $service      = pg_escape_string($conn, $_POST['service']);
+    $booking_date = pg_escape_string($conn, $_POST['booking_date']);
+    $booking_time = pg_escape_string($conn, $_POST['booking_time']);
 
-    $sql = "INSERT INTO bookings (client_name, client_email, service, booking_date, booking_time) 
-            VALUES ('$name', '$email', '$service', '$date', '$time')";
+    $sql = "INSERT INTO bookings (client_name, client_email, service, booking_date, booking_time)
+            VALUES ('$client_name', '$client_email', '$service', '$booking_date', '$booking_time')";
 
-    if ($conn->query($sql) === TRUE) {
-        $success = "Appointment booked successfully!";
+    $result = pg_query($conn, $sql);
+
+    if ($result) {
+        $message = "<p class='success-msg'>Appointment booked successfully! We look forward to seeing you.</p>";
     } else {
-        $success = "Error: " . $conn->error;
+        $message = "<p class='error-msg'>Error: " . pg_last_error($conn) . "</p>";
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
-    <title>Sharp Cuts Barbershop - Book Appointment</title>
+    <title>Sharp Cuts Barbershop - Book Now</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="js/main.js" defer></script>
 </head>
 
 <body>
@@ -46,38 +49,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <div class="container">
         <h1>Book an Appointment</h1>
-        <?php if($success): ?>
-        <p class="success-msg">
-            <?php echo $success; ?>
-        </p>
-        <?php endif; ?>
+        <p>Select your preferred service, date, and time below.</p>
+        <br>
+
+        <?php echo $message; ?>
+
         <form action="booking.php" method="POST">
             <label for="client_name">Full Name:</label>
             <input type="text" id="client_name" name="client_name" required>
 
-            <label for="client_email">Email:</label>
+            <label for="client_email">Email Address:</label>
             <input type="email" id="client_email" name="client_email" required>
 
             <label for="service">Select Service:</label>
-            <select id="service" name="service">
+            <select id="service" name="service" required>
                 <option value="Classic Haircut">Classic Haircut ($25)</option>
                 <option value="Fade & Line Up">Fade & Line Up ($30)</option>
-                <option value="Beard Trim">Beard Trim & Shave ($20)</option>
+                <option value="Beard Trim & Shave">Beard Trim & Shave ($20)</option>
                 <option value="Full Combo">Full Combo ($45)</option>
             </select>
 
-            <label for="booking_date">Date:</label>
+            <label for="booking_date">Preferred Date:</label>
             <input type="date" id="booking_date" name="booking_date" required>
 
-            <label for="booking_time">Time:</label>
+            <label for="booking_time">Preferred Time:</label>
             <input type="time" id="booking_time" name="booking_time" required>
 
             <button type="submit">Confirm Booking</button>
         </form>
     </div>
-    
+
     <footer>
-        <p>&copy; 2026 Sharp Cuts Barbershop.</p>
+        <p>&copy; 2026 Sharp Cuts Barbershop. All rights reserved.</p>
     </footer>
 </body>
 
